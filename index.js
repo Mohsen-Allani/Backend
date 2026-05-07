@@ -27,11 +27,22 @@ let dbReady = Promise.resolve();
 
 function initializeDatabase() {
   const mysql = require('mysql2');
+  const dbHost = process.env.DB_HOST;
+  const dbUser = process.env.DB_USER;
+  const dbPassword = process.env.DB_PASSWORD;
+  const dbName = process.env.DB_NAME;
+
+  if (!dbHost || !dbUser || !dbPassword || !dbName) {
+    throw new Error(
+      'Missing required DB environment variables: DB_HOST, DB_USER, DB_PASSWORD, DB_NAME'
+    );
+  }
+
   db = mysql.createConnection({
-    host: process.env.DB_HOST || 'database1.colpdmacwjni.us-east-1.rds.amazonaws.com',
-    user: process.env.DB_USER || 'admin',
-    password: process.env.DB_PASSWORD || 'admin123',
-    database: process.env.DB_NAME || 'database3'
+    host: dbHost,
+    user: dbUser,
+    password: dbPassword,
+    database: dbName
   });
 
   const createTableQuery = `
@@ -313,6 +324,10 @@ app.get('/server-info', async (req, res) => {
 
 app.get('/', (req, res) => {
   res.status(200).json('Hello from Backend app!');
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
 });
 
 app.get('/api/users', async (req, res) => {
